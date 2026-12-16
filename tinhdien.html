@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tính Tiền Điện Thiết Bị</title>
+    <link rel="icon" href="logo.png?v=2" type="image/png" />
+    <!-- Tải Tailwind CSS qua CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tải Font Inter tiếng Việt sắc nét -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tải bộ icon Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Tắt giao diện mặc định của input trên iOS/Android */
+        input {
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        /* Hiệu ứng xuất hiện mượt mà */
+        @keyframes fadeSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-item {
+            animation: fadeSlideUp 0.22s ease-out forwards;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex flex-col">
+
+    <!-- Thanh tiêu đề trên cùng -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3.5 min-w-0">
+                <div
+                    class="w-11 h-11 rounded-2xl bg-blue-600 text-white flex items-center justify-center shadow-sm shadow-blue-600/25 shrink-0">
+                    <i class="fa-solid fa-bolt text-xl"></i>
+                </div>
+                <div class="min-w-0">
+                    <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 leading-tight truncate">
+                        Tính Tiền Điện Thiết Bị
+                    </h1>
+                    <p class="text-xs sm:text-sm text-slate-500 font-medium truncate">
+                        Xem tem thiết bị &rarr; Nhập số &rarr; Biết ngay tiền điện
+                    </p>
+                </div>
+            </div>
+
+            <!-- Nút trở về trang index.html -->
+            <a href="index.html"
+                class="shrink-0 inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-slate-100 active:scale-[0.98] px-3.5 py-2.5 text-xs sm:text-sm font-bold text-slate-700 transition-all">
+                <i class="fa-solid fa-arrow-left text-blue-600"></i>
+                <span>Trang chủ</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- Nội dung chính -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- CỘT TRÁI (7/12): KHUNG 1 - NHẬP THÔNG SỐ TRÊN TEM THIẾT BỊ -->
+            <section class="lg:col-span-7 bg-white rounded-3xl border border-slate-200/90 shadow-sm p-5 sm:p-7">
+                <div class="mb-5">
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">
+                        1. Nhập thông số trên tem thiết bị
+                    </h2>
+                    <p class="text-sm text-slate-500 mt-1">
+                        Nhìn mặt sau cục nguồn, củ sạc hoặc thân máy để điền vào bên dưới.
+                    </p>
+                </div>
+
+                <form id="deviceForm" class="space-y-5" novalidate>
+                    <!-- Tên thiết bị (cho phép gõ chữ tự do) -->
+                    <div>
+                        <label for="deviceName" class="block text-sm sm:text-base font-bold text-slate-800 mb-1.5">
+                            Tên thiết bị là gì?
+                        </label>
+                        <input type="text" id="deviceName" autocomplete="off"
+                            placeholder="Ví dụ: Cục phát Wi-Fi, Củ sạc điện thoại, Bình nước lọc..."
+                            class="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3.5 text-base font-semibold text-slate-900 placeholder:text-slate-300 placeholder:font-normal focus:outline-none focus:border-blue-600 transition-colors">
+                    </div>
+
+                    <!-- 4 Tab chọn kiểu ghi trên tem -->
+                    <div>
+                        <label class="block text-sm sm:text-base font-bold text-slate-800 mb-2">
+                            Trên tem thiết bị ghi kiểu số nào?
+                        </label>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-slate-100 p-1.5 rounded-2xl"
+                            role="tablist">
+                            <button type="button" data-mode="VA"
+                                class="mode-btn active bg-white text-blue-600 shadow-sm rounded-xl py-2.5 px-2 text-center transition-all">
+                                <span class="block text-sm sm:text-base font-extrabold">V &amp; A</span>
+                                <span class="block text-[11px] text-slate-500 font-medium mt-0.5">VD: 9V - 0.85A</span>
+                            </button>
+                            <button type="button" data-mode="VmA"
+                                class="mode-btn text-slate-600 hover:text-slate-900 rounded-xl py-2.5 px-2 text-center transition-all">
+                                <span class="block text-sm sm:text-base font-extrabold">V &amp; mA</span>
+                                <span class="block text-[11px] text-slate-400 font-medium mt-0.5">VD: 5V - 2000mA</span>
+                            </button>
+                            <button type="button" data-mode="W"
+                                class="mode-btn text-slate-600 hover:text-slate-900 rounded-xl py-2.5 px-2 text-center transition-all">
+                                <span class="block text-sm sm:text-base font-extrabold">Watt (W)</span>
+                                <span class="block text-[11px] text-slate-400 font-medium mt-0.5">VD: 15W, 33W</span>
+                            </button>
+                            <button type="button" data-mode="kW"
+                                class="mode-btn text-slate-600 hover:text-slate-900 rounded-xl py-2.5 px-2 text-center transition-all">
+                                <span class="block text-sm sm:text-base font-extrabold">kW</span>
+                                <span class="block text-[11px] text-slate-400 font-medium mt-0.5">VD: 0.5kW</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Khung nhập số màu xanh nhạt -->
+                    <div class="bg-[#f4f8ff] border border-blue-100 rounded-2xl p-4 sm:p-5 space-y-4">
+
+                        <!-- Chế độ 1: V & A -->
+                        <div id="inputGroupVA" class="space-y-2.5">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                                <div>
+                                    <label for="inputVolts" class="block text-sm font-bold text-slate-700 mb-1.5">
+                                        Số Vôn (V)
+                                    </label>
+                                    <div class="relative">
+                                        <input type="text" inputmode="decimal" id="inputVolts" value="" placeholder="9"
+                                            class="num-decimal w-full rounded-xl border border-slate-300 bg-white pl-4 pr-10 py-3 text-lg font-extrabold text-slate-900 placeholder:text-slate-300 placeholder:font-semibold focus:outline-none focus:border-blue-600">
+                                        <span
+                                            class="absolute right-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400 pointer-events-none">V</span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label for="inputAmps" class="block text-sm font-bold text-slate-700 mb-1.5">
+                                        Số Ampe (A)
+                                    </label>
+                                    <div class="relative">
+                                        <input type="text" inputmode="decimal" id="inputAmps" value=""
+                                            placeholder="0.85"
+                                            class="num-decimal w-full rounded-xl border border-slate-300 bg-white pl-4 pr-10 py-3 text-lg font-extrabold text-slate-900 placeholder:text-slate-300 placeholder:font-semibold focus:outline-none focus:border-blue-600">
+                                        <span
+                                            class="absolute right-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400 pointer-events-none">A</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <p class="text-xs text-slate-500 leading-relaxed">
+                                <i class="fa-solid fa-circle-info text-blue-500 mr-1"></i>
+                                Cách đọc trên tem: Tìm chữ <strong>OUTPUT</strong> (Đầu ra), ví dụ ghi <code
+                                    class="bg-white px-1.5 py-0.5 rounded border border-slate-200 text-slate-700">9V &mdash; 0.85A</code>
+                                thì nhập <strong>9</strong> và <strong>0.85</strong>.
+                            </p>
+                        </div>
+
+                        <!-- Chế độ 2: V & mA -->
+                        <div id="inputGroupVmA" class="hidden space-y-2.5">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                                <div>
+                                    <label for="inputVoltsMa" class="block text-sm font-bold text-slate-700 mb-1.5">
+                                        Số Vôn (V)
+                                    </label>
+                                    <div class="relative">
+                                        <input type="text" inputmode="decimal" id="inputVoltsMa" value=""
+                                            placeholder="5"
+                                            class="num-decimal w-full rounded-xl border border-slate-300 bg-white pl-4 pr-10 py-3 text-lg font-extrabold text-slate-900 placeholder:text-slate-300 placeholder:font-semibold focus:outline-none focus:border-blue-600">
+                                        <span
+                                            class="absolute right-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400 pointer-events-none">V</span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label for="inputMilliAmps" class="block text-sm font-bold text-slate-700 mb-1.5">
+                                        Số mA (Mili-Ampe)
+                                    </label>
+                                    <div class="relative">
+                                        <input type="text" inputmode="decimal" id="inputMilliAmps" value=""
+                                            placeholder="2000"
+                                            class="num-decimal w-full rounded-xl border border-slate-300 bg-white pl-4 pr-12 py-3 text-lg font-extrabold text-slate-900 placeholder:text-slate-300 placeholder:font-semibold focus:outline-none focus:border-blue-600">
+                                        <span
+                                            class="absolute right-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400 pointer-events-none">mA</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <p class="text-xs text-slate-500 leading-relaxed">
+                                <i class="fa-solid fa-circle-info text-blue-500 mr-1"></i>
+                                Cách đổi đơn vị: <strong>1.000 mA = 1 A</strong> (ví dụ sạc điện thoại ghi <code
+                                    class="bg-white px-1.5 py-0.5 rounded border border-slate-200 text-slate-700">5V - 2000mA</code>
+                                thì máy tự đổi thành 2A).
+                            </p>
+                        </div>
+
+                        <!-- Chế độ 3: Watt (W) -->
+                        <div id="inputGroupW" class="hidden space-y-2.5">
+                            <div>
+                                <label for="inputWatts" class="block text-sm font-bold text-slate-700 mb-1.5">
+                                    Công suất (W)
+                                </label>
+                                <div class="relative">
+                                    <input type="text" inputmode="decimal" id="inputWatts" value="" placeholder="15"
+                                        class="num-decimal w-full rounded-xl border border-slate-300 bg-white pl-4 pr-10 py-3 text-lg font-extrabold text-slate-900 placeholder:text-slate-300 placeholder:font-semibold focus:outline-none focus:border-blue-600">
+                                    <span
+                                        class="absolute right-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400 pointer-events-none">W</span>
+                                </div>
+                            </div>
+                            <p class="text-xs text-slate-500 leading-relaxed">
+                                <i class="fa-solid fa-circle-info text-blue-500 mr-1"></i>
+                                Nhìn trên tem thấy số có chữ <strong>W</strong> đứng sau (ví dụ: <code>15W</code>,
+                                <code>33W</code>, <code>65W</code>) thì nhập thẳng số đó.
+                            </p>
+                        </div>
+
+                        <!-- Chế độ 4: kW -->
+                        <div id="inputGroupKW" class="hidden space-y-2.5">
+                            <div>
+                                <label for="inputKiloWatts" class="block text-sm font-bold text-slate-700 mb-1.5">
+                                    Công suất (kW)
+                                </label>
+                                <div class="relative">
+                                    <input type="text" inputmode="decimal" id="inputKiloWatts" value=""
+                                        placeholder="0.5"
+                                        class="num-decimal w-full rounded-xl border border-slate-300 bg-white pl-4 pr-12 py-3 text-lg font-extrabold text-slate-900 placeholder:text-slate-300 placeholder:font-semibold focus:outline-none focus:border-blue-600">
+                                    <span
+                                        class="absolute right-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400 pointer-events-none">kW</span>
+                                </div>
+                            </div>
+                            <p class="text-xs text-slate-500 leading-relaxed">
+                                <i class="fa-solid fa-circle-info text-blue-500 mr-1"></i>
+                                Thường ghi trên máy nước nóng, bếp điện, ấm đun (<strong>1 kW = 1.000 W</strong>, máy tự
+                                đổi giúp bạn).
+                            </p>
+                        </div>
+
+                        <!-- Đường kẻ ngang mảnh -->
+                        <hr class="border-blue-200/70">
+
+                        <!-- Mức chạy thực tế (%) & Công suất thực tế nhảy số tự động -->
+                        <div class="space-y-2.5">
+                            <div class="flex flex-wrap items-center justify-between gap-3">
+                                <div class="flex items-center gap-2.5">
+                                    <label for="loadFactor" class="text-sm font-bold text-slate-700">
+                                        Mức chạy thực tế:
+                                    </label>
+                                    <div class="relative w-24">
+                                        <input type="text" inputmode="numeric" id="loadFactor" value=""
+                                            placeholder="100"
+                                            class="num-int w-full rounded-xl border border-slate-300 bg-white pl-3 pr-7 py-2 text-base font-extrabold text-slate-900 placeholder:text-slate-300 placeholder:font-semibold focus:outline-none focus:border-blue-600">
+                                        <span
+                                            class="absolute right-2.5 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400 pointer-events-none">%</span>
+                                    </div>
+                                </div>
+
+                                <div class="text-right">
+                                    <span class="text-sm font-medium text-slate-600">Công suất thực tế: </span>
+                                    <span id="livePreviewWatts"
+                                        class="text-lg sm:text-xl font-extrabold text-blue-600">0 W</span>
+                                </div>
+                            </div>
+
+                            <p
+                                class="text-xs text-slate-500 leading-relaxed bg-white/80 rounded-xl p-2.5 border border-blue-100">
+                                Để <strong>100%</strong> nếu chạy hết công suất. Với bình lọc nước hay củ sạc ít dùng
+                                liên tục có thể chỉnh xuống <strong>50% - 80%</strong>.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Số lượng thiết bị & Giờ bật / ngày -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="deviceQty" class="block text-sm sm:text-base font-bold text-slate-800 mb-1.5">
+                                Số lượng thiết bị
+                            </label>
+                            <input type="text" inputmode="numeric" id="deviceQty" value="" placeholder="1"
+                                class="num-int w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-lg font-extrabold text-slate-900 placeholder:text-slate-300 placeholder:font-semibold focus:outline-none focus:border-blue-600">
+                        </div>
+
+                        <div>
+                            <label for="hoursPerDay" class="block text-sm sm:text-base font-bold text-slate-800 mb-1.5">
+                                Giờ bật / ngày (0-24h)
+                            </label>
+                            <div class="relative">
+                                <input type="text" inputmode="decimal" id="hoursPerDay" value="" placeholder="24"
+                                    class="num-decimal w-full rounded-2xl border border-slate-300 bg-white pl-4 pr-12 py-3 text-lg font-extrabold text-slate-900 placeholder:text-slate-300 placeholder:font-semibold focus:outline-none focus:border-blue-600">
+                                <span
+                                    class="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400 pointer-events-none">giờ</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Nút thêm / cập nhật thiết bị -->
+                    <div class="pt-1 flex flex-col sm:flex-row gap-2.5">
+                        <button type="submit" id="btnSubmitForm"
+                            class="w-full bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-extrabold text-base sm:text-lg py-4 px-6 rounded-2xl shadow-md shadow-blue-600/20 flex items-center justify-center gap-2 transition-all cursor-pointer">
+                            <i id="btnSubmitIcon" class="fa-solid fa-plus"></i>
+                            <span id="btnSubmitText">Thêm vào danh sách</span>
+                        </button>
+
+                        <button type="button" id="btnCancelEdit"
+                            class="hidden sm:w-auto w-full bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-base py-4 px-5 rounded-2xl transition-colors cursor-pointer">
+                            Hủy sửa
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- CỘT PHẢI (5/12): KHUNG 2 (KẾT QUẢ TIỀN ĐIỆN) & KHUNG 3 (DANH SÁCH THIẾT BỊ) -->
+            <div class="lg:col-span-5 space-y-6">
+
+                <!-- KHUNG 2: KẾT QUẢ TÍNH TIỀN ĐIỆN -->
+                <section class="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-5 sm:p-6">
+                    <div class="flex flex-wrap items-start justify-between gap-3 mb-5">
+                        <div>
+                            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">
+                                2. Kết quả tính tiền điện
+                            </h2>
+                            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+                                Tự động cộng dồn tất cả thiết bị bên dưới
+                            </p>
+                        </div>
+
+                        <!-- Ô nhập Giá 1 số điện (kWh) màu vàng nhạt nổi bật -->
+                        <div class="bg-amber-50 border border-amber-200 rounded-2xl px-3.5 py-2.5">
+                            <label for="electricityPrice" class="block text-xs font-bold text-amber-900 mb-1">
+                                Giá 1 số điện (kWh):
+                            </label>
+                            <div class="flex items-center gap-1.5">
+                                <input type="text" inputmode="numeric" id="electricityPrice" value="" placeholder="2500"
+                                    class="num-int w-24 rounded-xl border border-amber-300 bg-white px-2.5 py-1 text-base font-extrabold text-slate-900 placeholder:text-slate-300 placeholder:font-semibold text-right focus:outline-none focus:border-amber-500">
+                                <span class="text-sm font-bold text-amber-900">đồng</span>
+                            </div>
+                            <span class="block text-[11px] text-amber-700 mt-1">(1 kWh = 1 số điện trên đồng hồ)</span>
+                        </div>
+                    </div>
+
+                    <!-- 3 Thẻ kết quả lớn -->
+                    <div class="space-y-3.5">
+                        <!-- Thẻ 1: Tổng công suất đang bật -->
+                        <div
+                            class="bg-slate-50 border border-slate-200/80 rounded-2xl p-4 flex items-center justify-between gap-3">
+                            <div>
+                                <p class="text-sm sm:text-base font-bold text-slate-800">Tổng công suất đang bật</p>
+                                <p id="summaryDeviceCount" class="text-xs sm:text-sm text-slate-500 mt-0.5">Chưa có
+                                    thiết bị nào</p>
+                            </div>
+                            <div class="text-right shrink-0">
+                                <span id="summaryTotalWatts"
+                                    class="text-2xl sm:text-3xl font-extrabold text-slate-900">0</span>
+                                <span class="text-base font-bold text-slate-500 ml-0.5">W</span>
+                            </div>
+                        </div>
+
+                        <!-- Thẻ 2: Tiền điện 1 ngày -->
+                        <div
+                            class="bg-emerald-50/90 border border-emerald-200 rounded-2xl p-4 flex items-center justify-between gap-3">
+                            <div>
+                                <p class="text-sm sm:text-base font-bold text-emerald-950">Tiền điện 1 ngày</p>
+                                <p class="text-xs sm:text-sm text-emerald-700 font-medium mt-0.5">
+                                    Tiêu thụ: <strong id="summaryDailyKwh">0,00</strong> số điện (kWh) / ngày
+                                </p>
+                            </div>
+                            <div class="text-right shrink-0">
+                                <span id="summaryDailyCost"
+                                    class="text-2xl sm:text-3xl font-extrabold text-emerald-700">0</span>
+                                <span class="text-base font-bold text-emerald-700 ml-0.5">đ</span>
+                            </div>
+                        </div>
+
+                        <!-- Thẻ 3: Tiền điện 1 tháng (30 ngày) màu xanh dương nổi bật -->
+                        <div
+                            class="bg-blue-600 text-white rounded-2xl p-4 sm:p-5 shadow-md shadow-blue-600/20 flex items-center justify-between gap-3">
+                            <div>
+                                <p class="text-base sm:text-lg font-extrabold">Tiền điện 1 tháng (30 ngày)</p>
+                                <p class="text-xs sm:text-sm text-blue-100 font-medium mt-0.5">
+                                    Tiêu thụ: <strong id="summaryMonthlyKwh" class="text-white">0,00</strong> số điện
+                                    (kWh) / tháng
+                                </p>
+                            </div>
+                            <div class="text-right shrink-0">
+                                <span id="summaryMonthlyCost"
+                                    class="text-2xl sm:text-3xl font-extrabold text-amber-300">0</span>
+                                <span class="text-base font-bold text-amber-200 ml-0.5">đ</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- KHUNG 3: DANH SÁCH THIẾT BỊ ĐÃ THÊM -->
+                <section class="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-5 sm:p-6">
+                    <div class="flex items-center justify-between gap-2 mb-4">
+                        <div>
+                            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">
+                                3. Danh sách thiết bị đã thêm
+                            </h2>
+                            <p class="text-xs text-slate-500 mt-0.5">
+                                Tự động lưu trên máy, tắt mở lại vẫn còn
+                            </p>
+                        </div>
+
+                        <button type="button" id="btnClearAll"
+                            class="hidden text-xs sm:text-sm font-bold text-rose-600 hover:text-rose-700 hover:bg-rose-50 px-3 py-1.5 rounded-xl border border-rose-200 transition-colors cursor-pointer">
+                            <i class="fa-solid fa-trash-can mr-1"></i>Xóa tất cả
+                        </button>
+                    </div>
+
+                    <!-- Khung xác nhận xóa tất cả (thay thế confirm() trình duyệt) -->
+                    <div id="confirmClearBox" class="hidden mb-4 bg-rose-50 border border-rose-200 rounded-2xl p-3.5">
+                        <p class="text-sm font-bold text-rose-900 mb-2.5">
+                            Bạn có chắc muốn xóa sạch toàn bộ thiết bị trong danh sách không?
+                        </p>
+                        <div class="flex items-center gap-2">
+                            <button type="button" id="btnConfirmClearYes"
+                                class="bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl transition-colors cursor-pointer">
+                                Đúng, xóa hết
+                            </button>
+                            <button type="button" id="btnConfirmClearNo"
+                                class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl transition-colors cursor-pointer">
+                                Giữ lại
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Trạng thái trống -->
+                    <div id="emptyState"
+                        class="border-2 border-dashed border-slate-200 rounded-2xl py-8 px-4 text-center">
+                        <div
+                            class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-2.5">
+                            <i class="fa-solid fa-plug text-xl"></i>
+                        </div>
+                        <p class="text-sm sm:text-base font-bold text-slate-600">Chưa có thiết bị nào</p>
+                        <p class="text-xs sm:text-sm text-slate-400 mt-1">
+                            Hãy nhập thông số bên trên và bấm nút <strong>"+ Thêm vào danh sách"</strong>
+                        </p>
+                    </div>
+
+                    <!-- Danh sách các thẻ thiết bị -->
+                    <div id="deviceListContainer" class="space-y-3"></div>
+                </section>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Hộp thông báo nổi nhẹ nhàng (Toast) + nút Hoàn tác khi xóa -->
+    <div id="toastContainer" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none">
+    </div>
+
+    <script>
+        // Khóa lưu trữ trong trình duyệt (LocalStorage)
+        const STORAGE_DEVICES_KEY = 'power_calc_simple_devices_v2';
+        const STORAGE_PRICE_KEY = 'power_calc_simple_price_v2';
+
+        // Trạng thái ứng dụng
+        let currentMode = 'VA'; // 'VA' | 'VmA' | 'W' | 'kW'
+        let devices = [];
+        let editingDeviceId = null;
+        let lastDeletedBackup = null;
+        let toastTimer = null;
+
+        // Tham chiếu các phần tử DOM
+        const elForm = document.getElementById('deviceForm');
+        const elDeviceName = document.getElementById('deviceName');
+        const elInputVolts = document.getElementById('inputVolts');
+        const elInputAmps = document.getElementById('inputAmps');
+        const elInputVoltsMa = document.getElementById('inputVoltsMa');
+        const elInputMilliAmps = document.getElementById('inputMilliAmps');
+        const elInputWatts = document.getElementById('inputWatts');
+        const elInputKiloWatts = document.getElementById('inputKiloWatts');
+        const elLoadFactor = document.getElementById('loadFactor');
+        const elLivePreviewWatts = document.getElementById('livePreviewWatts');
+        const elDeviceQty = document.getElementById('deviceQty');
+        const elHoursPerDay = document.getElementById('hoursPerDay');
+        const elElectricityPrice = document.getElementById('electricityPrice');
+
+        const elBtnSubmitText = document.getElementById('btnSubmitText');
+        const elBtnSubmitIcon = document.getElementById('btnSubmitIcon');
+        const elBtnCancelEdit = document.getElementById('btnCancelEdit');
+
+        // Định dạng số kiểu Việt Nam (dấu phẩy thập phân, dấu chấm hàng nghìn)
+        function formatVN(num, decimals = 2) {
+            if (isNaN(num) || num === null) return '0';
+            const rounded = Number(num.toFixed(decimals));
+            return rounded.toLocaleString('vi-VN', {
+                minimumFractionDigits: 0,
+                maximumFractionDigits: decimals
+            });
+        }
+
+        // Định dạng tiền VNĐ tròn đồng
+        function formatMoney(amount) {
+            if (isNaN(amount) || amount <= 0) return '0';
+            return Math.round(amount).toLocaleString('vi-VN');
+        }
+
+        // Chống lỗi XSS khi hiển thị tên thiết bị người dùng nhập
+        function escapeHTML(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        // Hiển thị thông báo nổi nhẹ nhàng (kèm nút Hoàn tác nếu vừa xóa)
+        function showToast(message, type = 'success', allowUndo = false) {
+            const container = document.getElementById('toastContainer');
+            if (toastTimer) clearTimeout(toastTimer);
+
+            const bgClass = type === 'error'
+                ? 'bg-rose-600 text-white'
+                : 'bg-slate-900 text-white';
+            const iconClass = type === 'error'
+                ? 'fa-circle-exclamation text-rose-200'
+                : 'fa-circle-check text-emerald-400';
+
+            container.innerHTML = `
+                <div class="${bgClass} pointer-events-auto rounded-2xl shadow-xl px-4 py-3 flex items-center justify-between gap-3 animate-item">
+                    <div class="flex items-center gap-2.5 text-sm font-semibold">
+                        <i class="fa-solid ${iconClass} text-base shrink-0"></i>
+                        <span>${escapeHTML(message)}</span>
+                    </div>
+                    ${allowUndo ? `
+                        <button type="button" onclick="undoDelete()"
+                            class="shrink-0 bg-white/15 hover:bg-white/25 text-amber-300 text-xs font-extrabold px-3 py-1.5 rounded-xl transition-colors cursor-pointer">
+                            Hoàn tác
+                        </button>
+                    ` : ''}
+                </div>
+            `;
+
+            toastTimer = setTimeout(() => {
+                container.innerHTML = '';
+            }, allowUndo ? 5000 : 3000);
+        }
+
+        // Tải dữ liệu đã lưu từ LocalStorage
+        function loadData() {
+            try {
+                const savedPrice = localStorage.getItem(STORAGE_PRICE_KEY);
+                elElectricityPrice.value = (savedPrice && savedPrice.trim() !== '') ? savedPrice : '';
+
+                const savedDevices = localStorage.getItem(STORAGE_DEVICES_KEY);
+                devices = savedDevices ? JSON.parse(savedDevices) : [];
+                if (!Array.isArray(devices)) devices = [];
+            } catch (e) {
+                devices = [];
+            }
+        }
+
+        // Lưu dữ liệu vào LocalStorage
+        function saveData() {
+            try {
+                localStorage.setItem(STORAGE_DEVICES_KEY, JSON.stringify(devices));
+                const rawPrice = elElectricityPrice.value.trim();
+                if (rawPrice === '') {
+                    localStorage.removeItem(STORAGE_PRICE_KEY);
+                } else {
+                    localStorage.setItem(STORAGE_PRICE_KEY, rawPrice);
+                }
+            } catch (e) {
+                // Bỏ qua nếu trình duyệt chặn storage
+            }
+        }
+
+        // Chuyển đổi qua lại giữa 4 tab: V & A, V & mA, Watt (W), kW
+        function switchMode(mode) {
+            currentMode = mode;
+
+            // Cập nhật giao diện nút tab
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                const isSelected = btn.dataset.mode === mode;
+                const subText = btn.querySelector('span:last-child');
+                if (isSelected) {
+                    btn.classList.add('active', 'bg-white', 'text-blue-600', 'shadow-sm');
+                    btn.classList.remove('text-slate-600');
+                    if (subText) {
+                        subText.classList.remove('text-slate-400');
+                        subText.classList.add('text-slate-500');
+                    }
+                } else {
+                    btn.classList.remove('active', 'bg-white', 'text-blue-600', 'shadow-sm');
+                    btn.classList.add('text-slate-600');
+                    if (subText) {
+                        subText.classList.remove('text-slate-500');
+                        subText.classList.add('text-slate-400');
+                    }
+                }
+            });
+
+            // Ẩn/hiện khung nhập tương ứng
+            document.getElementById('inputGroupVA').classList.toggle('hidden', mode !== 'VA');
+            document.getElementById('inputGroupVmA').classList.toggle('hidden', mode !== 'VmA');
+            document.getElementById('inputGroupW').classList.toggle('hidden', mode !== 'W');
+            document.getElementById('inputGroupKW').classList.toggle('hidden', mode !== 'kW');
+
+            updateLiveWatts();
+        }
+
+        // Tính công suất thực tế (W) từ các ô đang nhập
+        function computeInputWatts() {
+            const rawLoad = elLoadFactor.value.trim();
+            const loadPercent = rawLoad === ''
+                ? 100
+                : Math.max(1, Math.min(100, parseInt(rawLoad, 10) || 100));
+            const loadRatio = loadPercent / 100;
+
+            let rawWatts = 0;
+            let specLabel = '';
+            let rawInputs = {};
+
+            if (currentMode === 'VA') {
+                const v = Math.max(0, parseFloat(elInputVolts.value) || 0);
+                const a = Math.max(0, parseFloat(elInputAmps.value) || 0);
+                rawWatts = v * a;
+                specLabel = `${formatVN(v)}V - ${formatVN(a)}A`;
+                rawInputs = { v: elInputVolts.value, a: elInputAmps.value };
+            } else if (currentMode === 'VmA') {
+                const v = Math.max(0, parseFloat(elInputVoltsMa.value) || 0);
+                const ma = Math.max(0, parseFloat(elInputMilliAmps.value) || 0);
+                rawWatts = v * (ma / 1000);
+                specLabel = `${formatVN(v)}V - ${formatVN(ma)}mA`;
+                rawInputs = { v: elInputVoltsMa.value, ma: elInputMilliAmps.value };
+            } else if (currentMode === 'W') {
+                const w = Math.max(0, parseFloat(elInputWatts.value) || 0);
+                rawWatts = w;
+                specLabel = `${formatVN(w)}W`;
+                rawInputs = { w: elInputWatts.value };
+            } else if (currentMode === 'kW') {
+                const kw = Math.max(0, parseFloat(elInputKiloWatts.value) || 0);
+                rawWatts = kw * 1000;
+                specLabel = `${formatVN(kw)}kW`;
+                rawInputs = { kw: elInputKiloWatts.value };
+            }
+
+            if (loadPercent < 100) {
+                specLabel += ` (chạy ${loadPercent}%)`;
+            }
+
+            const finalUnitWatts = Number((rawWatts * loadRatio).toFixed(2));
+            return { finalUnitWatts, specLabel, loadPercent, rawInputs };
+        }
+
+        // Cập nhật dòng "Công suất thực tế: ... W" ngay lập tức khi gõ số
+        function updateLiveWatts() {
+            const { finalUnitWatts } = computeInputWatts();
+            elLivePreviewWatts.textContent = `${formatVN(finalUnitWatts)} W`;
+        }
+
+        // Xóa sạch toàn bộ các ô nhập sau khi thêm thiết bị xong (để hiện lại chữ gợi ý mờ)
+        function resetInputForm() {
+            editingDeviceId = null;
+            elDeviceName.value = '';
+            elInputVolts.value = '';
+            elInputAmps.value = '';
+            elInputVoltsMa.value = '';
+            elInputMilliAmps.value = '';
+            elInputWatts.value = '';
+            elInputKiloWatts.value = '';
+            elLoadFactor.value = '';
+            elDeviceQty.value = '';
+            elHoursPerDay.value = '';
+
+            elBtnSubmitText.textContent = 'Thêm vào danh sách';
+            elBtnSubmitIcon.className = 'fa-solid fa-plus';
+            elBtnCancelEdit.classList.add('hidden');
+
+            updateLiveWatts();
+        }
+
+        // Xử lý bấm nút "+ Thêm vào danh sách" (hoặc "Lưu thay đổi" khi đang sửa)
+        function handleFormSubmit(e) {
+            e.preventDefault();
+
+            const name = elDeviceName.value.trim();
+            if (!name) {
+                showToast('Bạn chưa nhập tên thiết bị!', 'error');
+                elDeviceName.focus();
+                return;
+            }
+
+            const { finalUnitWatts, specLabel, loadPercent, rawInputs } = computeInputWatts();
+            if (finalUnitWatts <= 0) {
+                showToast('Vui lòng nhập thông số Vôn, Ampe hoặc Watt lớn hơn 0!', 'error');
+                return;
+            }
+
+            const rawQty = elDeviceQty.value.trim();
+            const qty = rawQty === '' ? 1 : Math.max(1, parseInt(rawQty, 10) || 1);
+
+            const rawHours = elHoursPerDay.value.trim();
+            const hoursPerDay = rawHours === '' ? 24 : Math.max(0, Math.min(24, parseFloat(rawHours) || 0));
+
+            if (editingDeviceId) {
+                // Cập nhật thiết bị đang sửa
+                const idx = devices.findIndex(d => d.id === editingDeviceId);
+                if (idx !== -1) {
+                    devices[idx] = {
+                        ...devices[idx],
+                        name,
+                        mode: currentMode,
+                        rawInputs,
+                        loadPercent,
+                        specLabel,
+                        unitWatts: finalUnitWatts,
+                        qty,
+                        hoursPerDay
+                    };
+                }
+                resetInputForm();
+                saveData();
+                renderAll();
+                showToast(`Đã cập nhật "${name}"!`, 'success');
+            } else {
+                // Thêm thiết bị mới
+                const newDevice = {
+                    id: 'dev_' + Date.now(),
+                    name,
+                    mode: currentMode,
+                    rawInputs,
+                    loadPercent,
+                    specLabel,
+                    unitWatts: finalUnitWatts,
+                    qty,
+                    hoursPerDay
+                };
+                devices.unshift(newDevice);
+                resetInputForm();
+                saveData();
+                renderAll();
+                showToast(`Đã thêm "${name}" vào danh sách!`, 'success');
+            }
+        }
+
+        // Nạp thông số thiết bị lên khung nhập để Sửa nhanh
+        function editDevice(id) {
+            const dev = devices.find(d => d.id === id);
+            if (!dev) return;
+
+            editingDeviceId = id;
+            elDeviceName.value = dev.name;
+
+            const mode = dev.mode || 'W';
+            switchMode(mode);
+
+            // Xóa trắng các ô số trước rồi điền lại đúng chế độ của thiết bị
+            elInputVolts.value = '';
+            elInputAmps.value = '';
+            elInputVoltsMa.value = '';
+            elInputMilliAmps.value = '';
+            elInputWatts.value = '';
+            elInputKiloWatts.value = '';
+
+            if (dev.rawInputs) {
+                if (mode === 'VA') {
+                    elInputVolts.value = dev.rawInputs.v || '';
+                    elInputAmps.value = dev.rawInputs.a || '';
+                } else if (mode === 'VmA') {
+                    elInputVoltsMa.value = dev.rawInputs.v || '';
+                    elInputMilliAmps.value = dev.rawInputs.ma || '';
+                } else if (mode === 'W') {
+                    elInputWatts.value = dev.rawInputs.w || '';
+                } else if (mode === 'kW') {
+                    elInputKiloWatts.value = dev.rawInputs.kw || '';
+                }
+            } else {
+                // Trường hợp dữ liệu cũ chưa lưu rawInputs
+                switchMode('W');
+                elInputWatts.value = String(dev.unitWatts);
+            }
+
+            elLoadFactor.value = (dev.loadPercent && dev.loadPercent < 100) ? String(dev.loadPercent) : '';
+            elDeviceQty.value = dev.qty > 1 ? String(dev.qty) : '';
+            elHoursPerDay.value = dev.hoursPerDay !== 24 ? String(dev.hoursPerDay) : '';
+
+            elBtnSubmitText.textContent = 'Lưu thay đổi';
+            elBtnSubmitIcon.className = 'fa-solid fa-check';
+            elBtnCancelEdit.classList.remove('hidden');
+
+            updateLiveWatts();
+            elDeviceName.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            elDeviceName.focus();
+        }
+
+        // Xóa 1 thiết bị (kèm tùy chọn Hoàn tác nhẹ nhàng)
+        function deleteDevice(id) {
+            const idx = devices.findIndex(d => d.id === id);
+            if (idx === -1) return;
+
+            const removed = devices[idx];
+            lastDeletedBackup = { item: removed, index: idx };
+
+            if (editingDeviceId === id) {
+                resetInputForm();
+            }
+
+            devices.splice(idx, 1);
+            saveData();
+            renderAll();
+            showToast(`Đã xóa "${removed.name}"`, 'success', true);
+        }
+
+        // Hoàn tác vừa xóa
+        function undoDelete() {
+            if (!lastDeletedBackup) return;
+            const { item, index } = lastDeletedBackup;
+            devices.splice(Math.min(index, devices.length), 0, item);
+            lastDeletedBackup = null;
+            saveData();
+            renderAll();
+            showToast(`Đã khôi phục "${item.name}"!`, 'success', false);
+        }
+
+        // Cập nhật toàn bộ kết quả tiền điện & danh sách thiết bị
+        function renderAll() {
+            const rawPrice = elElectricityPrice.value.trim();
+            const pricePerKwh = rawPrice === '' ? 2500 : Math.max(0, parseInt(rawPrice, 10) || 0);
+
+            const listContainer = document.getElementById('deviceListContainer');
+            const emptyState = document.getElementById('emptyState');
+            const btnClearAll = document.getElementById('btnClearAll');
+            const confirmClearBox = document.getElementById('confirmClearBox');
+
+            let totalWatts = 0;
+            let totalDevicesCount = 0;
+            let totalDailyKwh = 0;
+
+            devices.forEach(dev => {
+                const rowTotalWatts = dev.unitWatts * dev.qty;
+                const rowDailyKwh = (rowTotalWatts * dev.hoursPerDay) / 1000;
+
+                totalWatts += rowTotalWatts;
+                totalDevicesCount += dev.qty;
+                totalDailyKwh += rowDailyKwh;
+            });
+
+            const totalMonthlyKwh = totalDailyKwh * 30;
+            const totalDailyCost = totalDailyKwh * pricePerKwh;
+            const totalMonthlyCost = totalMonthlyKwh * pricePerKwh;
+
+            // Cập nhật 3 thẻ kết quả ở Khung 2
+            document.getElementById('summaryTotalWatts').textContent = formatVN(totalWatts, 2);
+            document.getElementById('summaryDeviceCount').textContent = totalDevicesCount === 0
+                ? 'Chưa có thiết bị nào'
+                : `Tổng cộng ${totalDevicesCount} thiết bị (${devices.length} loại)`;
+
+            document.getElementById('summaryDailyKwh').textContent = formatVN(totalDailyKwh, 2);
+            document.getElementById('summaryDailyCost').textContent = formatMoney(totalDailyCost);
+
+            document.getElementById('summaryMonthlyKwh').textContent = formatVN(totalMonthlyKwh, 2);
+            document.getElementById('summaryMonthlyCost').textContent = formatMoney(totalMonthlyCost);
+
+            // Hiển thị danh sách thiết bị ở Khung 3
+            if (devices.length === 0) {
+                emptyState.classList.remove('hidden');
+                btnClearAll.classList.add('hidden');
+                confirmClearBox.classList.add('hidden');
+                listContainer.innerHTML = '';
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            btnClearAll.classList.remove('hidden');
+
+            listContainer.innerHTML = devices.map(dev => {
+                const rowWatts = dev.unitWatts * dev.qty;
+                const rowDailyKwh = (rowWatts * dev.hoursPerDay) / 1000;
+                const rowDailyCost = rowDailyKwh * pricePerKwh;
+                const rowMonthlyCost = rowDailyCost * 30;
+
+                return `
+                    <article class="animate-item rounded-2xl border border-slate-200 bg-slate-50/70 hover:bg-white p-4 transition-colors">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h3 class="text-base font-extrabold text-slate-900 break-words">
+                                        ${escapeHTML(dev.name)}
+                                    </h3>
+                                    ${dev.qty > 1 ? `
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded-lg bg-blue-100 text-blue-700 text-xs font-extrabold">
+                                            x${dev.qty} cái
+                                        </span>
+                                    ` : ''}
+                                </div>
+                                <p class="text-xs text-slate-500 mt-1">
+                                    Tem: <strong class="text-slate-700">${escapeHTML(dev.specLabel)}</strong>
+                                    &bull; Bật <strong class="text-slate-700">${formatVN(dev.hoursPerDay)}h</strong>/ngày
+                                </p>
+                            </div>
+
+                            <!-- Nút Sửa nhanh & Xóa -->
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button type="button" onclick="editDevice('${dev.id}')" title="Sửa thiết bị"
+                                    class="w-9 h-9 rounded-xl bg-white border border-slate-200 hover:border-blue-400 hover:text-blue-600 text-slate-600 flex items-center justify-center transition-colors cursor-pointer">
+                                    <i class="fa-solid fa-pen text-xs"></i>
+                                </button>
+                                <button type="button" onclick="deleteDevice('${dev.id}')" title="Xóa thiết bị"
+                                    class="w-9 h-9 rounded-xl bg-white border border-slate-200 hover:border-rose-400 hover:text-rose-600 text-slate-600 flex items-center justify-center transition-colors cursor-pointer">
+                                    <i class="fa-solid fa-trash-can text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Thông số công suất thực & tiền điện của riêng thiết bị -->
+                        <div class="mt-3 pt-3 border-t border-slate-200/80 grid grid-cols-3 gap-2 text-center">
+                            <div class="bg-white rounded-xl py-2 px-1.5 border border-slate-100">
+                                <span class="block text-[11px] text-slate-400 font-medium">Công suất thực</span>
+                                <span class="block text-sm font-extrabold text-slate-800 mt-0.5">${formatVN(rowWatts)} W</span>
+                            </div>
+                            <div class="bg-white rounded-xl py-2 px-1.5 border border-slate-100">
+                                <span class="block text-[11px] text-slate-400 font-medium">1 ngày tốn</span>
+                                <span class="block text-sm font-extrabold text-emerald-700 mt-0.5">${formatMoney(rowDailyCost)} đ</span>
+                            </div>
+                            <div class="bg-white rounded-xl py-2 px-1.5 border border-slate-100">
+                                <span class="block text-[11px] text-slate-400 font-medium">1 tháng tốn</span>
+                                <span class="block text-sm font-extrabold text-blue-600 mt-0.5">${formatMoney(rowMonthlyCost)} đ</span>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        // Gắn toàn bộ sự kiện & bộ lọc bàn phím số chặt chẽ
+        function bindEvents() {
+            // Chuyển 4 tab loại tem
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.addEventListener('click', () => switchMode(btn.dataset.mode));
+            });
+
+            // Bộ lọc chặt chẽ cho ô số thập phân (V, A, mA, W, kW, Giờ):
+            // - Chặn chữ cái & ký tự lạ kể cả khi gõ hoặc dán (paste)
+            // - Tự đổi dấu phẩy (,) thành dấu chấm (.)
+            // - Không cho phép nhập 2 dấu chấm liên tiếp
+            document.querySelectorAll('.num-decimal').forEach(input => {
+                input.addEventListener('input', () => {
+                    let val = input.value.replace(/,/g, '.').replace(/[^0-9.]/g, '');
+                    const parts = val.split('.');
+                    if (parts.length > 2) {
+                        val = parts[0] + '.' + parts.slice(1).join('');
+                    }
+                    input.value = val;
+                });
+            });
+
+            // Bộ lọc chặt chẽ cho ô số nguyên (%, Số lượng, Giá điện):
+            // - Chỉ cho phép nhập các chữ số 0-9
+            document.querySelectorAll('.num-int').forEach(input => {
+                input.addEventListener('input', () => {
+                    input.value = input.value.replace(/[^0-9]/g, '');
+                });
+            });
+
+            // Giới hạn ô Giờ bật / ngày không vượt quá 24h
+            elHoursPerDay.addEventListener('input', () => {
+                const num = parseFloat(elHoursPerDay.value);
+                if (!isNaN(num) && num > 24) {
+                    elHoursPerDay.value = '24';
+                    showToast('Số giờ bật tối đa trong 1 ngày là 24 giờ!', 'error');
+                }
+            });
+
+            // Giới hạn Mức chạy thực tế tối đa 100%
+            elLoadFactor.addEventListener('input', () => {
+                const num = parseInt(elLoadFactor.value, 10);
+                if (!isNaN(num) && num > 100) {
+                    elLoadFactor.value = '100';
+                }
+            });
+
+            // Tự động tính lại "Công suất thực tế: ... W" ngay khi gõ
+            [elInputVolts, elInputAmps, elInputVoltsMa, elInputMilliAmps, elInputWatts, elInputKiloWatts, elLoadFactor].forEach(el => {
+                el.addEventListener('input', updateLiveWatts);
+            });
+
+            // Tự động tính lại tiền điện khi đổi Giá 1 số điện
+            elElectricityPrice.addEventListener('input', () => {
+                saveData();
+                renderAll();
+            });
+
+            // Gửi form thêm / sửa thiết bị
+            elForm.addEventListener('submit', handleFormSubmit);
+
+            // Hủy chế độ sửa
+            elBtnCancelEdit.addEventListener('click', () => {
+                resetInputForm();
+                showToast('Đã hủy chỉnh sửa', 'success');
+            });
+
+            // Hỏi xác nhận trước khi Xóa tất cả
+            const btnClearAll = document.getElementById('btnClearAll');
+            const confirmClearBox = document.getElementById('confirmClearBox');
+            const btnConfirmClearYes = document.getElementById('btnConfirmClearYes');
+            const btnConfirmClearNo = document.getElementById('btnConfirmClearNo');
+
+            btnClearAll.addEventListener('click', () => {
+                confirmClearBox.classList.remove('hidden');
+            });
+
+            btnConfirmClearNo.addEventListener('click', () => {
+                confirmClearBox.classList.add('hidden');
+            });
+
+            btnConfirmClearYes.addEventListener('click', () => {
+                devices = [];
+                resetInputForm();
+                saveData();
+                renderAll();
+                confirmClearBox.classList.add('hidden');
+                showToast('Đã xóa sạch toàn bộ danh sách thiết bị!', 'success');
+            });
+        }
+
+        // Khởi chạy ứng dụng khi tải xong trang
+        window.addEventListener('DOMContentLoaded', () => {
+            loadData();
+            bindEvents();
+            updateLiveWatts();
+            renderAll();
+        });
+    </script>
+</body>
+
+</html>
