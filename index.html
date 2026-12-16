@@ -62,12 +62,25 @@
             transition: all 0.3s;
             text-align: center;
             white-space: nowrap;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
         }
 
         .tab-btn.active {
             background: #d35400;
             color: white;
             box-shadow: 0 2px 6px rgba(211, 84, 0, 0.3);
+        }
+
+        .tab-link-electric {
+            background: #e3f2fd;
+            color: #1565c0;
+        }
+
+        .tab-link-electric:hover {
+            background: #bbdefb;
         }
 
         /* Khu vực chứa các tab tự động co giãn theo phần diện tích còn lại */
@@ -812,12 +825,13 @@
 
     <!-- Thanh điều hướng chuyển tab -->
     <div class="nav-tabs">
-        <button class="tab-btn active" onclick="switchTab('coffee')">Giá ☕</button>
-        <button class="tab-btn" onclick="switchTab('fastcalc')">Tính 💵</button>
-        <button class="tab-btn" onclick="switchTab('counting')">Đếm 💵</button>
-        <button class="tab-btn" onclick="switchTab('canca')">CÂN ☕</button>
-        <button class="tab-btn" onclick="switchTab('converter')">Đổi Excel 🔄</button>
-        <button class="tab-btn" onclick="switchTab('tinhcong')">Tính Công</button>
+        <button class="tab-btn active" onclick="switchTab('coffee', this)">Giá ☕</button>
+        <button class="tab-btn" onclick="switchTab('fastcalc', this)">Tính 💵</button>
+        <button class="tab-btn" onclick="switchTab('counting', this)">Đếm 💵</button>
+        <button class="tab-btn" onclick="switchTab('canca', this)">CÂN ☕</button>
+        <button class="tab-btn" onclick="switchTab('converter', this)">Đổi Excel 🔄</button>
+        <button class="tab-btn" onclick="switchTab('tinhcong', this)">Tính Công</button>
+        <a href="tinhdien.html" class="tab-btn tab-link-electric">⚡ Tính điện</a>
     </div>
 
     <!-- TAB 1: GIÁ CÀ PHÊ -->
@@ -1168,28 +1182,16 @@
             }, 2000);
         }
 
-        function switchTab(tabName) {
+        function switchTab(tabName, clickedBtn) {
             document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
-            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-tabs button.tab-btn').forEach(el => el.classList.remove('active'));
 
-            if (tabName === 'coffee') {
-                document.getElementById('tab-coffee').classList.add('active');
-                document.querySelectorAll('.tab-btn')[0].classList.add('active');
-            } else if (tabName === 'fastcalc') {
-                document.getElementById('tab-fastcalc').classList.add('active');
-                document.querySelectorAll('.tab-btn')[1].classList.add('active');
-            } else if (tabName === 'counting') {
-                document.getElementById('tab-counting').classList.add('active');
-                document.querySelectorAll('.tab-btn')[2].classList.add('active');
-            } else if (tabName === 'canca') {
-                document.getElementById('tab-canca').classList.add('active');
-                document.querySelectorAll('.tab-btn')[3].classList.add('active');
-            } else if (tabName === 'converter') {
-                document.getElementById('tab-converter').classList.add('active');
-                document.querySelectorAll('.tab-btn')[4].classList.add('active');
-            } else if (tabName === 'tinhcong') {
-                document.getElementById('tab-tinhcong').classList.add('active');
-                document.querySelectorAll('.tab-btn')[5].classList.add('active');
+            const targetTab = document.getElementById(`tab-${tabName}`);
+            if (targetTab) {
+                targetTab.classList.add('active');
+            }
+            if (clickedBtn) {
+                clickedBtn.classList.add('active');
             }
         }
 
@@ -1993,3 +1995,4 @@ ${expenseDetails.length > 0 ? expenseDetails.join('\n') : '  (Không có)'}
 </body>
 
 </html>
+```[cite: 5]
