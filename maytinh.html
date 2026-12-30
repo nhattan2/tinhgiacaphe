@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Máy Tính</title>
+    <link rel="icon" href="logo.png" />
+    <!-- Tải Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tải Font tròn trịa dễ thương: Quicksand & Nunito -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=Quicksand:wght@500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body {
+            font-family: 'Quicksand', 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100dvh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #fdf2f8;
+            background-image:
+                radial-gradient(circle at 15% 20%, rgba(251, 207, 232, 0.7) 0%, transparent 45%),
+                radial-gradient(circle at 85% 15%, rgba(196, 181, 253, 0.55) 0%, transparent 45%),
+                radial-gradient(circle at 50% 90%, rgba(167, 243, 208, 0.65) 0%, transparent 50%),
+                radial-gradient(rgba(236, 72, 153, 0.12) 1.5px, transparent 1.5px);
+            background-size: 100% 100%, 100% 100%, 100% 100%, 20px 20px;
+            color: #334155;
+        }
+
+        /* Khung ứng dụng pastel lung linh */
+        .app-shell {
+            width: 100%;
+            max-width: 440px;
+            height: 100dvh;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background-color: rgba(255, 255, 255, 0.92);
+            background-image:
+                radial-gradient(rgba(244, 114, 182, 0.08) 1.4px, transparent 1.4px),
+                linear-gradient(180deg, rgba(255, 245, 250, 0.9) 0%, rgba(255, 255, 255, 0.96) 45%, rgba(240, 253, 250, 0.94) 100%);
+            background-size: 18px 18px, 100% 100%;
+        }
+
+        @media (min-width: 500px) {
+            .app-shell {
+                height: min(92dvh, 840px);
+                border-radius: 36px;
+                border: 3px solid rgba(255, 255, 255, 0.95);
+                box-shadow:
+                    0 24px 60px rgba(244, 114, 182, 0.18),
+                    0 10px 28px rgba(139, 92, 246, 0.12),
+                    inset 0 0 0 1px rgba(251, 207, 232, 0.5);
+            }
+        }
+
+        /* Họa tiết cute chìm nhẹ (không chặn thao tác bấm) */
+        .cute-decor {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 0;
+        }
+
+        .decor-item {
+            position: absolute;
+            opacity: 0.5;
+            animation: floatSlow 4.5s ease-in-out infinite;
+        }
+
+        .decor-item.delay-1 {
+            animation-delay: 0.8s;
+        }
+
+        .decor-item.delay-2 {
+            animation-delay: 1.6s;
+        }
+
+        .decor-item.delay-3 {
+            animation-delay: 2.3s;
+        }
+
+        @keyframes floatSlow {
+
+            0%,
+            100% {
+                transform: translateY(0px) rotate(0deg);
+            }
+
+            50% {
+                transform: translateY(-6px) rotate(8deg);
+            }
+        }
+
+        /* Các lớp nội dung nằm trên họa tiết */
+        .app-layer {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Vùng lịch sử cuộn dọc mượt, ẩn hoàn toàn thanh cuộn */
+        .rows-scroll {
+            flex: 1 1 0%;
+            min-height: 0;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            touch-action: pan-y;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+
+        .rows-scroll::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* Con trỏ nhấp nháy xanh mint */
+        @keyframes blinkCursor {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0;
+            }
+        }
+
+        .cursor-blink {
+            display: inline-block;
+            width: 3px;
+            height: 1.05em;
+            background: linear-gradient(180deg, #34d399, #10b981);
+            vertical-align: -0.14em;
+            margin-left: 3px;
+            border-radius: 999px;
+            animation: blinkCursor 1s step-end infinite;
+            box-shadow: 0 0 8px rgba(16, 185, 129, 0.5);
+        }
+
+        /* LƯỚI BÀN PHÍM 4 CỘT x 5 HÀNG BẮT BUỘC */
+        .keypad-grid {
+            display: grid !important;
+            grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+            gap: 10px;
+            width: 100%;
+        }
+
+        /* Nút bấm kiểu kẹo dẻo puffy 3D siêu cute */
+        .calc-btn {
+            height: 54px;
+            width: 100%;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Nunito', 'Quicksand', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 700;
+            cursor: pointer;
+            position: relative;
+            outline: none;
+            border: 1.5px solid rgba(255, 255, 255, 0.9);
+            transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease, filter 0.12s ease;
+        }
+
+        @media (min-height: 760px) {
+            .calc-btn {
+                height: 58px;
+                border-radius: 22px;
+            }
+        }
+
+        /* Hiệu ứng ấn lún kẹo dẻo */
+        .calc-btn:active {
+            transform: translateY(3px) scale(0.96);
+        }
+
+        /* Nút số: trắng kem ánh hồng */
+        .btn-num {
+            background: linear-gradient(180deg, #ffffff 0%, #fff5f9 100%);
+            color: #475569;
+            box-shadow:
+                0 4px 0 #f5d0e1,
+                0 7px 14px rgba(244, 114, 182, 0.14),
+                inset 0 2px 3px rgba(255, 255, 255, 0.95);
+        }
+
+        .btn-num:active {
+            box-shadow:
+                0 1px 0 #f5d0e1,
+                0 3px 6px rgba(244, 114, 182, 0.14);
+        }
+
+        /* Nút phép tính: tím lavender pastel */
+        .btn-op {
+            background: linear-gradient(180deg, #f5f0ff 0%, #e9ddff 100%);
+            color: #6d28d9;
+            font-size: 1.4rem;
+            box-shadow:
+                0 4px 0 #d4bffc,
+                0 7px 14px rgba(139, 92, 246, 0.16),
+                inset 0 2px 3px rgba(255, 255, 255, 0.9);
+        }
+
+        .btn-op:active {
+            box-shadow:
+                0 1px 0 #d4bffc,
+                0 3px 6px rgba(139, 92, 246, 0.16);
+        }
+
+        /* Nút %: xanh baby pastel */
+        .btn-pct {
+            background: linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%);
+            color: #2563eb;
+            box-shadow:
+                0 4px 0 #bfdbfe,
+                0 7px 14px rgba(59, 130, 246, 0.14),
+                inset 0 2px 3px rgba(255, 255, 255, 0.9);
+        }
+
+        .btn-pct:active {
+            box-shadow: 0 1px 0 #bfdbfe;
+        }
+
+        /* Nút C: hồng dâu tây pastel */
+        .btn-clear {
+            background: linear-gradient(180deg, #ffe4ec 0%, #fecdd9 100%);
+            color: #e11d48;
+            box-shadow:
+                0 4px 0 #fda4b8,
+                0 7px 14px rgba(244, 63, 94, 0.18),
+                inset 0 2px 3px rgba(255, 255, 255, 0.85);
+        }
+
+        .btn-clear:active {
+            box-shadow: 0 1px 0 #fda4b8;
+        }
+
+        /* Nút xóa lùi: cam đào pastel */
+        .btn-back {
+            background: linear-gradient(180deg, #fff1e6 0%, #ffdcc2 100%);
+            color: #ea580c;
+            box-shadow:
+                0 4px 0 #fdc096,
+                0 7px 14px rgba(249, 115, 22, 0.16),
+                inset 0 2px 3px rgba(255, 255, 255, 0.9);
+        }
+
+        .btn-back:active {
+            box-shadow: 0 1px 0 #fdc096;
+        }
+
+        /* Nút =: gradient xanh ngọc mint lung linh phát sáng */
+        .btn-equal {
+            background: linear-gradient(135deg, #6ee7b7 0%, #34d399 45%, #10b981 100%);
+            color: #ffffff;
+            font-size: 1.55rem;
+            border: 1.5px solid rgba(255, 255, 255, 0.85);
+            box-shadow:
+                0 4px 0 #059669,
+                0 8px 20px rgba(16, 185, 129, 0.42),
+                inset 0 2px 4px rgba(255, 255, 255, 0.55);
+        }
+
+        .btn-equal:active {
+
+            box-shadow: 0 1px 0 #059669,
+            /* Hiệu ứng dòng mới thêm vào (chỉ gắn cho hàng mới nhất) */
+            @keyframes rowPop {
+                from {
+                    opacity: 0;
+                    transform: translateY(6px) scale(0.98);
+                }
+
+                to {
+                    opacity: 1;
+                    transform: translateY(0) scale(1);
+                }
+            }
+
+            .history-row {
+                /* Không gắn animation mặc định để tránh chớp toàn bộ danh sách */
+            }
+
+            .row-new {
+                animation: rowPop 0.18s ease-out forwards;
+            }
+
+            /* Hiệu ứng modal popup */
+            @keyframes modalPop {
+                0% {
+                    transform: scale(0.86) translateY(12px);
+                    opacity: 0;
+                }
+
+                100% {
+                    transform: scale(1) translateY(0);
+                    opacity: 1;
+                }
+            }
+
+            .modal-card {
+                animation: modalPop 0.22s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+            }
+
+            /* Hiệu ứng Toast */
+            @keyframes toastPop {
+                0% {
+                    transform: translate(-50%, 16px) scale(0.94);
+                    opacity: 0;
+                }
+
+                100% {
+                    transform: translate(-50%, 0) scale(1);
+                    opacity: 1;
+                }
+            }
+
+            .toast-active {
+                animation: toastPop 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            }
+
+            .line-clamp-2 {
+                display: -webkit-box;
+                -webkit-line-clamp: 2;
+                -webkit-box-orient: vertical;
+                overflow: hidden;
+            }
+    </style>
+</head>
+
+<body>
+
+    <div class="app-shell">
+        <!-- HỌA TIẾT CUTE CHÌM NHẸ TRONG NỀN -->
+        <div class="cute-decor" aria-hidden="true">
+            <span class="decor-item text-pink-300 text-xl" style="top: 68px; left: 16px;">✦</span>
+            <span class="decor-item delay-1 text-rose-300 text-base" style="top: 84px; right: 24px;">♡</span>
+            <span class="decor-item delay-2 text-purple-300 text-lg" style="top: 165px; right: 14px;">✧</span>
+            <span class="decor-item delay-3 text-emerald-300 text-sm" style="top: 210px; left: 20px;">✦</span>
+            <span class="decor-item delay-1 text-pink-200 text-2xl" style="top: 120px; left: 48%;">☁</span>
+            <span class="decor-item delay-2 text-amber-300 text-xs" style="top: 255px; right: 42%;">✨</span>
+            <span class="decor-item delay-3 text-pink-300 text-sm" style="bottom: 12px; left: 12px;">♡</span>
+            <span class="decor-item text-purple-300 text-sm" style="bottom: 10px; right: 14px;">✦</span>
+        </div>
+
+        <!-- THANH ĐIỀU HƯỚNG TRÊN CÙNG -->
+        <header
+            class="app-layer px-3 py-2.5 flex items-center justify-between gap-2 bg-white/75 backdrop-blur-md shrink-0 border-b border-pink-100">
+            <!-- Nút quay về index.html -->
+            <a href="index.html"
+                class="w-9 h-9 rounded-full flex items-center justify-center text-pink-500 bg-pink-50 border border-pink-100 hover:bg-pink-100 active:scale-90 transition-all shrink-0 shadow-sm"
+                title="Quay về trang chủ">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.3" d="M15 19l-7-7 7-7" />
+                </svg>
+            </a>
+
+            <!-- Chuyển đổi 2 tab: Tính thường & Tính tiền -->
+            <div
+                class="flex bg-gradient-to-r from-pink-50 via-purple-50 to-emerald-50 p-1 rounded-full border border-white shadow-inner">
+                <button id="tab-math" onclick="switchMode('math')"
+                    class="px-3.5 py-1 text-xs font-bold rounded-full transition-all bg-white text-emerald-600 shadow-sm">
+                    Tính thường
+                </button>
+                <button id="tab-money" onclick="switchMode('money')"
+                    class="px-3.5 py-1 text-xs font-bold rounded-full transition-all text-slate-500 hover:text-pink-500">
+                    Tính tiền
+                </button>
+            </div>
+
+            <!-- 3 nút icon cute: Sao chép kết quả, Sao chép tất cả, Xóa tất cả -->
+            <div class="flex items-center gap-1 shrink-0">
+                <button onclick="openCopyResultConfirm()"
+                    class="w-8 h-8 rounded-full flex items-center justify-center text-emerald-600 bg-emerald-50 border border-emerald-100 hover:bg-emerald-100 active:scale-90 transition-all"
+                    title="Sao chép kết quả">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"
+                            d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                    </svg>
+                </button>
+                <button onclick="openCopyAllConfirm()"
+                    class="w-8 h-8 rounded-full flex items-center justify-center text-violet-500 bg-violet-50 border border-violet-100 hover:bg-violet-100 active:scale-90 transition-all"
+                    title="Sao chép tất cả">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"
+                            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                </button>
+                <button onclick="openClearAllConfirm()"
+                    class="w-8 h-8 rounded-full flex items-center justify-center text-rose-500 bg-rose-50 border border-rose-100 hover:bg-rose-100 active:scale-90 transition-all"
+                    title="Xóa tất cả">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"
+                            d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- KHU VỰC HIỂN THỊ (LỊCH SỬ HÀNG NGANG + Ô NHẬP HIỆN TẠI) -->
+        <div class="app-layer flex-1 min-h-0 flex flex-col justify-end px-4 pt-2 pb-1.5 overflow-hidden">
+            <!-- Vùng lịch sử cuộn dọc mượt, ẩn hoàn toàn thanh cuộn -->
+            <div id="history-list" class="rows-scroll flex flex-col justify-start gap-1.5 pb-2">
+                <!-- Các hàng ngang đã nhấn = sẽ nằm ở đây -->
+            </div>
+
+            <!-- Hàng hiện tại đang nhập (cố định chiều cao, KHÔNG có dòng đọc chữ bên dưới ô nhập này) -->
+            <div id="input-area"
+                class="pt-2 border-t border-pink-100/90 flex flex-col items-end justify-end shrink-0 h-[78px]">
+                <div id="active-expression-wrap"
+                    class="w-full text-right overflow-x-auto whitespace-nowrap pb-0.5 leading-tight"
+                    style="scrollbar-width: none;">
+                    <span id="current-expr"
+                        class="text-[2rem] sm:text-[2.25rem] font-bold tracking-tight text-slate-800 transition-all duration-100">0</span><span
+                        class="cursor-blink"></span>
+                </div>
+                <div class="w-full flex items-center justify-end h-[22px]">
+                    <span id="live-preview" class="text-sm sm:text-base font-bold text-emerald-600 shrink-0"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- THANH TỔNG CỘNG (LUÔN HIỂN THỊ CỐ ĐỊNH VÀ RÕ RÀNG) -->
+        <div id="grand-total-bar"
+            class="app-layer mx-4 mb-2 px-3.5 py-2.5 bg-gradient-to-r from-emerald-50 via-pink-50 to-violet-50 border border-emerald-200/80 rounded-2xl shadow-sm flex items-center justify-between gap-2 shrink-0">
+            <div class="flex flex-col min-w-0">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-700 flex items-center gap-1">
+                    ✨ TỔNG CỘNG (<span id="total-row-count">0</span> HÀNG)
+                </span>
+                <span id="grand-total-words"
+                    class="text-[11px] italic font-medium text-emerald-600 leading-snug line-clamp-2">Không</span>
+            </div>
+            <div class="text-right shrink-0">
+                <span id="grand-total-num" class="text-lg font-extrabold text-emerald-700">0</span>
+                <span id="grand-total-unit" class="text-xs font-bold text-emerald-600 hidden">đ</span>
+            </div>
+        </div>
+
+        <!-- GỢI Ý NHANH 000 KHI Ở CHẾ ĐỘ TÍNH TIỀN -->
+        <div id="money-quick-bar" class="app-layer hidden px-4 pb-1.5 flex items-center justify-end gap-2 shrink-0">
+            <button onclick="pressKey('000')"
+                class="px-3 py-1 bg-pink-50 hover:bg-pink-100 text-pink-600 border border-pink-200/70 rounded-full text-xs font-bold active:scale-95 transition">.000</button>
+            <button onclick="pressKey('0000')"
+                class="px-3 py-1 bg-purple-50 hover:bg-purple-100 text-purple-600 border border-purple-200/70 rounded-full text-xs font-bold active:scale-95 transition">0.000</button>
+            <button onclick="pressKey('000000')"
+                class="px-3 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-600 border border-emerald-200/70 rounded-full text-xs font-bold active:scale-95 transition">.000.000</button>
+        </div>
+
+        <!-- BÀN PHÍM KẸO DẺO 4 CỘT x 5 HÀNG (CSS GRID THUẦN) -->
+        <div
+            class="app-layer px-3.5 pt-2 pb-4 bg-white/65 backdrop-blur-sm border-t border-pink-100/80 shrink-0 rounded-t-3xl">
+            <div class="keypad-grid">
+                <!-- Hàng 1: C | ⌫ | % | ÷ -->
+                <button class="calc-btn btn-clear" onclick="pressClear()">C</button>
+                <button class="calc-btn btn-back" onclick="pressBackspace()" title="Xóa lùi">⌫</button>
+                <button class="calc-btn btn-pct" onclick="pressKey('%')">%</button>
+                <button class="calc-btn btn-op" onclick="pressOperator('÷')">÷</button>
+
+                <!-- Hàng 2: 7 | 8 | 9 | × -->
+                <button class="calc-btn btn-num" onclick="pressKey('7')">7</button>
+                <button class="calc-btn btn-num" onclick="pressKey('8')">8</button>
+                <button class="calc-btn btn-num" onclick="pressKey('9')">9</button>
+                <button class="calc-btn btn-op" onclick="pressOperator('×')">×</button>
+
+                <!-- Hàng 3: 4 | 5 | 6 | - -->
+                <button class="calc-btn btn-num" onclick="pressKey('4')">4</button>
+                <button class="calc-btn btn-num" onclick="pressKey('5')">5</button>
+                <button class="calc-btn btn-num" onclick="pressKey('6')">6</button>
+                <button class="calc-btn btn-op" onclick="pressOperator('−')">−</button>
+
+                <!-- Hàng 4: 1 | 2 | 3 | + -->
+                <button class="calc-btn btn-num" onclick="pressKey('1')">1</button>
+                <button class="calc-btn btn-num" onclick="pressKey('2')">2</button>
+                <button class="calc-btn btn-num" onclick="pressKey('3')">3</button>
+                <button class="calc-btn btn-op" onclick="pressOperator('+')">+</button>
+
+                <!-- Hàng 5: () | 0 | , | = -->
+                <button class="calc-btn btn-num text-[1.1rem]" onclick="pressParen()">( )</button>
+                <button class="calc-btn btn-num" onclick="pressKey('0')">0</button>
+                <button class="calc-btn btn-num" onclick="pressComma()">,</button>
+                <button class="calc-btn btn-equal" onclick="pressEqual()">
+                    <span>=</span>
+                    <span class="absolute top-1.5 right-2 text-[10px] opacity-90">✦</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- POPUP (MODAL) XÁC NHẬN DỄ THƯƠNG -->
+        <div id="confirm-modal"
+            class="fixed inset-0 bg-slate-900/35 backdrop-blur-sm hidden items-center justify-center p-4 z-50"
+            onclick="if(event.target===this) closeConfirmModal()">
+            <div
+                class="modal-card w-full max-w-[320px] bg-white/95 rounded-3xl p-5 shadow-2xl border-2 border-pink-100 text-center">
+                <div id="modal-icon"
+                    class="w-12 h-12 mx-auto mb-2.5 rounded-2xl bg-gradient-to-br from-pink-100 via-purple-100 to-emerald-100 flex items-center justify-center text-2xl shadow-inner">
+                    ✨
+                </div>
+                <h3 id="modal-title" class="text-base font-bold text-slate-800 mb-1">Xác nhận</h3>
+                <p id="modal-desc" class="text-xs font-medium text-slate-500 mb-3 leading-relaxed"></p>
+                <div id="modal-preview"
+                    class="hidden mb-4 px-3 py-2 bg-gradient-to-r from-pink-50/70 to-emerald-50/70 border border-pink-100 rounded-2xl text-xs text-slate-700 font-semibold max-h-24 overflow-y-auto break-words text-left whitespace-pre-line">
+                </div>
+                <div class="flex items-center gap-2.5">
+                    <button onclick="closeConfirmModal()"
+                        class="flex-1 py-2.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold active:scale-95 transition">
+                        Hủy bỏ
+                    </button>
+                    <button id="modal-confirm-btn" onclick="executeConfirmAction()"
+                        class="flex-1 py-2.5 rounded-full bg-gradient-to-r from-emerald-400 to-emerald-600 text-white text-xs font-bold shadow-md shadow-emerald-200 active:scale-95 transition">
+                        Đồng ý
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- TOAST THÔNG BÁO -->
+        <div id="toast"
+            class="fixed bottom-8 left-1/2 -translate-x-1/2 bg-slate-900/90 text-white px-4 py-2 rounded-full text-xs font-semibold shadow-xl pointer-events-none opacity-0 z-50 whitespace-nowrap">
+            Đã sao chép! ✨
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // TRẠNG THÁI ỨNG DỤNG (LƯU RIÊNG CHO 2 CHẾ ĐỘ)
+        // ============================================================
+        let currentMode = 'math'; // 'math' | 'money'
+
+        const appState = {
+            math: { expression: '', rows: [] },
+            money: { expression: '', rows: [] }
+        };
+
+        // ============================================================
+        // ĐỌC SỐ BẰNG CHỮ TIẾNG VIỆT & ĐỊNH DẠNG DẤU CHẤM MỖI 3 SỐ
+        // ============================================================
+        const DIGITS = ['không', 'một', 'hai', 'ba', 'bốn', 'năm', 'sáu', 'bảy', 'tám', 'chín'];
+
+        function readThreeDigits(num, full) {
+            const tram = Math.floor(num / 100);
+            const chuc = Math.floor((num % 100) / 10);
+            const donvi = num % 10;
+            let res = '';
+
+            if (tram > 0 || full) {
+                res += DIGITS[tram] + ' trăm ';
+            }
+
+            if (chuc > 1) {
+                res += DIGITS[chuc] + ' mươi ';
+            } else if (chuc === 1) {
+                res += 'mười ';
+            } else if ((tram > 0 || full) && donvi > 0) {
+                res += 'lẻ ';
+            }
+
+            if (donvi > 0) {
+                if (donvi === 1 && chuc > 1) res += 'mốt';
+                else if (donvi === 5 && chuc > 0) res += 'lăm';
+                else if (donvi === 4 && chuc > 1) res += 'bốn';
+                else res += DIGITS[donvi];
+            }
+            return res.trim();
+        }
+
+        function readIntegerVietnamese(num) {
+            if (num === 0) return 'không';
+            const isNeg = num < 0;
+            num = Math.abs(Math.floor(num));
+            const units = ['', ' nghìn', ' triệu', ' tỷ', ' nghìn tỷ', ' triệu tỷ'];
+            const groups = [];
+            while (num > 0) {
+                groups.push(num % 1000);
+                num = Math.floor(num / 1000);
+            }
+            let res = '';
+            for (let i = groups.length - 1; i >= 0; i--) {
+                if (groups[i] > 0) {
+                    res += readThreeDigits(groups[i], i < groups.length - 1) + units[i] + ' ';
+                }
+            }
+            return (isNeg ? 'âm ' : '') + res.trim();
+        }
+
+        function numberToVietnameseWords(num, isMoney) {
+            if (!isFinite(num) || isNaN(num)) return '';
+            if (num === 0) return isMoney ? 'Không đồng' : 'Không';
+
+            if (isMoney) {
+                const rounded = Math.round(num);
+                const w = readIntegerVietnamese(rounded);
+                return w.charAt(0).toUpperCase() + w.slice(1) + ' đồng';
+            } else {
+                const rounded = Math.round((num + Number.EPSILON) * 1e10) / 1e10;
+                const parts = rounded.toString().split('.');
+                const intPart = parseInt(parts[0], 10);
+                let w = (rounded < 0 && intPart === 0) ? 'âm không' : readIntegerVietnamese(intPart);
+                if (parts.length > 1) {
+                    w += ' phẩy ' + parts[1].split('').map(d => DIGITS[parseInt(d, 10)]).join(' ');
+                }
+                return w.charAt(0).toUpperCase() + w.slice(1);
+            }
+        }
+
+        function formatNumber(num, isMoney) {
+            if (!isFinite(num) || isNaN(num)) return 'Lỗi';
+            if (isMoney) {
+                return Math.round(num).toLocaleString('vi-VN');
+            }
+            const rounded = Math.round((num + Number.EPSILON) * 1e10) / 1e10;
+            const parts = rounded.toString().split('.');
+            const intPart = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+            return parts.length > 1 ? intPart + ',' + parts[1] : intPart;
+        }
+
+        // Tự động thêm dấu chấm ngăn cách mỗi 3 chữ số ở cả Tính thường & Tính tiền
+        function formatExpressionDisplay(expr) {
+            if (!expr) return '0';
+            return expr.replace(/\d+(?:,\d*)?/g, (match) => {
+                const parts = match.split(',');
+                const intPart = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+                return parts.length > 1 ? intPart + ',' + parts[1] : intPart;
+            });
+        }
+
+        function evaluateExpression(expr) {
+            if (!expr) return null;
+            let sanitized = expr
+                .replace(/\./g, '')
+                .replace(/×/g, '*')
+                .replace(/÷/g, '/')
+                .replace(/−/g, '-')
+                .replace(/,/g, '.')
+                .replace(/%/g, '/100');
+
+            sanitized = sanitized.replace(/[+\-*/.]+$/, '');
+            if (!sanitized) return null;
+
+            const openCount = (sanitized.match(/\(/g) || []).length;
+            const closeCount = (sanitized.match(/\)/g) || []).length;
+            if (openCount > closeCount) {
+                sanitized += ')'.repeat(openCount - closeCount);
+            }
+
+            if (!/^[0-9+\-*/().\s]+$/.test(sanitized)) return null;
+
+            try {
+                // eslint-disable-next-line no-new-func
+                const result = Function('"use strict";return (' + sanitized + ')')();
+                return (typeof result === 'number' && isFinite(result)) ? result : null;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        // ============================================================
+        // XỬ LÝ PHÍM BẤM
+        // ============================================================
+        function getState() {
+            return appState[currentMode];
+        }
+
+        function pressKey(val) {
+            const st = getState();
+            if (st.expression.endsWith(')')) {
+                st.expression += '×';
+            }
+            st.expression += val;
+            renderDisplay();
+        }
+
+        function pressOperator(op) {
+            const st = getState();
+            if (!st.expression) {
+                if (st.rows.length > 0) {
+                    const lastRes = st.rows[st.rows.length - 1].result;
+                    st.expression = (currentMode === 'money'
+                        ? Math.round(lastRes).toString()
+                        : (Math.round((lastRes + Number.EPSILON) * 1e10) / 1e10).toString().replace('.', ',')) + op;
+                    renderDisplay();
+                } else if (op === '−') {
+                    st.expression = '−';
+                    renderDisplay();
+                }
+                return;
+            }
+
+            if (/[+−×÷]$/.test(st.expression)) {
+                st.expression = st.expression.slice(0, -1) + op;
+            } else if (!st.expression.endsWith('(')) {
+                st.expression += op;
+            }
+            renderDisplay();
+        }
+
+        function pressComma() {
+            const st = getState();
+            const match = st.expression.match(/(\d+(?:,\d*)?)$/);
+            if (match && match[0].includes(',')) return;
+            if (!st.expression || /[+−×÷(]$/.test(st.expression)) {
+                st.expression += '0,';
+            } else {
+                st.expression += ',';
+            }
+            renderDisplay();
+        }
+
+        function pressParen() {
+            const st = getState();
+            const openCount = (st.expression.match(/\(/g) || []).length;
+            const closeCount = (st.expression.match(/\)/g) || []).length;
+
+            if (openCount > closeCount && /[\d)%]$/.test(st.expression)) {
+                st.expression += ')';
+            } else {
+                if (/[\d)%]$/.test(st.expression)) {
+                    st.expression += '×(';
+                } else {
+                    st.expression += '(';
+                }
+            }
+            renderDisplay();
+        }
+
+        function pressBackspace() {
+            const st = getState();
+            st.expression = st.expression.slice(0, -1);
+            renderDisplay();
+        }
+
+        function pressClear() {
+            const st = getState();
+            st.expression = '';
+            renderDisplay();
+        }
+
+        function pressEqual() {
+            const st = getState();
+            if (!st.expression) return;
+
+            const result = evaluateExpression(st.expression);
+            if (result === null) {
+                showToast('Phép tính chưa hợp lệ 🥺');
+                return;
+            }
+
+            st.rows.push({
+                id: Date.now() + Math.random(),
+                exprText: formatExpressionDisplay(st.expression),
+                result: result
+            });
+            st.expression = '';
+            renderDisplay();
+            renderHistory(true, true);
+        }
+
+        function switchMode(mode) {
+            currentMode = mode;
+            const tabMath = document.getElementById('tab-math');
+            const tabMoney = document.getElementById('tab-money');
+            const moneyBar = document.getElementById('money-quick-bar');
+
+            if (mode === 'math') {
+                tabMath.className = 'px-3.5 py-1 text-xs font-bold rounded-full transition-all bg-white text-emerald-600 shadow-sm';
+                tabMoney.className = 'px-3.5 py-1 text-xs font-bold rounded-full transition-all text-slate-500 hover:text-pink-500';
+                moneyBar.classList.add('hidden');
+            } else {
+                tabMoney.className = 'px-3.5 py-1 text-xs font-bold rounded-full transition-all bg-white text-pink-500 shadow-sm';
+                tabMath.className = 'px-3.5 py-1 text-xs font-bold rounded-full transition-all text-slate-500 hover:text-emerald-600';
+                moneyBar.classList.remove('hidden');
+            }
+            renderDisplay();
+            renderHistory(true, false);
+        }
+
+        // ============================================================
+        // CẬP NHẬT GIAO DIỆN (TÁCH RIÊNG 2 HÀM ĐỂ CHỐNG NHẤP NHÁY)
+        // ============================================================
+
+        // 1. CHỈ cập nhật biểu thức đang gõ và kết quả xem trước (TUYỆT ĐỐI không chạm vào #history-list)
+        function renderDisplay() {
+            const st = getState();
+            const isMoney = currentMode === 'money';
+
+            const activeEl = document.getElementById('current-expr');
+            const formatted = formatExpressionDisplay(st.expression);
+            activeEl.textContent = formatted;
+
+            // Tự động thu nhỏ nhẹ cỡ chữ khi biểu thức dài để không làm giật bố cục
+            const len = formatted.length;
+            if (len > 18) {
+                activeEl.style.fontSize = '1.35rem';
+            } else if (len > 13) {
+                activeEl.style.fontSize = '1.65rem';
+            } else {
+                activeEl.style.fontSize = '';
+            }
+
+            const wrapEl = document.getElementById('active-expression-wrap');
+            wrapEl.scrollLeft = wrapEl.scrollWidth;
+
+            // Xem trước trực tiếp phép tính đang nhập (KHÔNG đọc chữ dưới ô nhập này)
+            const previewEl = document.getElementById('live-preview');
+            if (st.expression) {
+                const liveRes = evaluateExpression(st.expression);
+                if (liveRes !== null) {
+                    const hasOperator = /[+−×÷%()]/.test(st.expression);
+                    previewEl.textContent = hasOperator ? '= ' + formatNumber(liveRes, isMoney) + (isMoney ? ' đ' : '') : '';
+                } else {
+                    previewEl.textContent = '';
+                }
+            } else {
+                previewEl.textContent = '';
+            }
+        }
+
+        // 2. CHỈ vẽ lại lịch sử và thanh TỔNG CỘNG khi danh sách thực sự thay đổi
+        function renderHistory(scrollToBottom = false, animateLast = false) {
+            const st = getState();
+            const isMoney = currentMode === 'money';
+
+            const historyEl = document.getElementById('history-list');
+            historyEl.innerHTML = '';
+
+            let grandTotal = 0;
+            const lastIndex = st.rows.length - 1;
+            st.rows.forEach((row, index) => {
+                grandTotal += row.result;
+                const rowDiv = document.createElement('div');
+                const animClass = (animateLast && index === lastIndex) ? ' row-new' : '';
+                rowDiv.className = 'history-row flex items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-white/70 hover:bg-pink-50/80 border border-pink-100/70 transition-colors cursor-pointer shadow-sm' + animClass;
+                rowDiv.title = 'Chạm để xóa hàng này';
+                rowDiv.onclick = () => deleteRow(row.id);
+
+                const resStr = formatNumber(row.result, isMoney) + (isMoney ? ' đ' : '');
+                rowDiv.innerHTML = `
+                    <span class="text-sm sm:text-base font-medium text-slate-500 truncate">${row.exprText}</span>
+                    <span class="text-sm sm:text-base font-bold text-emerald-600 whitespace-nowrap">= ${resStr}</span>
+                `;
+                historyEl.appendChild(rowDiv);
+            });
+
+            if (scrollToBottom) {
+                historyEl.scrollTop = historyEl.scrollHeight;
+            }
+
+            // Thanh Tổng cộng (LUÔN HIỂN THỊ CỐ ĐỊNH, kể cả khi 0 hàng)
+            document.getElementById('total-row-count').textContent = st.rows.length;
+            document.getElementById('grand-total-num').textContent = formatNumber(grandTotal, isMoney);
+            document.getElementById('grand-total-unit').classList.toggle('hidden', !isMoney);
+            document.getElementById('grand-total-words').textContent = numberToVietnameseWords(grandTotal, isMoney);
+        }
+
+        // ============================================================
+        // MODAL POPUP XÁC NHẬN CUTE
+        // ============================================================
+        let pendingConfirmAction = null;
+
+        function openConfirmModal({ icon, title, desc, preview, confirmText, isDanger, onConfirm }) {
+            document.getElementById('modal-icon').textContent = icon || '✨';
+            document.getElementById('modal-title').textContent = title || 'Xác nhận';
+            document.getElementById('modal-desc').textContent = desc || '';
+
+            const previewEl = document.getElementById('modal-preview');
+            if (preview) {
+                previewEl.textContent = preview;
+                previewEl.classList.remove('hidden');
+            } else {
+                previewEl.classList.add('hidden');
+            }
+
+            const btn = document.getElementById('modal-confirm-btn');
+            btn.textContent = confirmText || 'Đồng ý';
+            btn.className = isDanger
+                ? 'flex-1 py-2.5 rounded-full bg-gradient-to-r from-rose-400 to-pink-500 text-white text-xs font-bold shadow-md shadow-rose-200 active:scale-95 transition'
+                : 'flex-1 py-2.5 rounded-full bg-gradient-to-r from-emerald-400 to-emerald-600 text-white text-xs font-bold shadow-md shadow-emerald-200 active:scale-95 transition';
+
+            pendingConfirmAction = onConfirm;
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeConfirmModal() {
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            pendingConfirmAction = null;
+        }
+
+        function executeConfirmAction() {
+            const action = pendingConfirmAction;
+            closeConfirmModal();
+            if (typeof action === 'function') action();
+        }
+
+        function deleteRow(id) {
+            const st = getState();
+            const target = st.rows.find(r => r.id === id);
+            if (!target) return;
+            const isMoney = currentMode === 'money';
+            const resStr = formatNumber(target.result, isMoney) + (isMoney ? ' đ' : '');
+            openConfirmModal({
+                icon: '🗑️',
+                title: 'Xóa hàng này nhé?',
+                desc: 'Bạn có chắc muốn xóa phép tính này khỏi danh sách không?',
+                preview: `${target.exprText} = ${resStr}`,
+                confirmText: 'Xóa ngay',
+                isDanger: true,
+                onConfirm: () => {
+                    st.rows = st.rows.filter(r => r.id !== id);
+                    renderHistory(false, false);
+                    showToast('Đã xóa 1 hàng ✨');
+                }
+            });
+        }
+
+        function openClearAllConfirm() {
+            const st = getState();
+            if (st.rows.length === 0 && !st.expression) {
+                showToast('Chưa có gì để xóa đâu nè 🌸');
+                return;
+            }
+            openConfirmModal({
+                icon: '🥺',
+                title: 'Xóa tất cả phép tính?',
+                desc: 'Toàn bộ các hàng ngang và số đang nhập ở chế độ này sẽ bị xóa hết nha.',
+                preview: `Đang có ${st.rows.length} hàng đã lưu`,
+                confirmText: 'Xóa hết',
+                isDanger: true,
+                onConfirm: () => {
+                    st.expression = '';
+                    st.rows = [];
+                    renderDisplay();
+                    renderHistory(false, false);
+                    showToast('Đã dọn sạch sẽ ✨');
+                }
+            });
+        }
+
+        // ============================================================
+        // SAO CHÉP (CLIPBOARD) & TOAST
+        // ============================================================
+        function copyToClipboard(text, message) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.left = '-9999px';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast(message);
+            } catch (e) {
+                showToast('Không thể sao chép 😢');
+            }
+            document.body.removeChild(ta);
+        }
+
+        function openCopyResultConfirm() {
+            const st = getState();
+            const isMoney = currentMode === 'money';
+            let val = 0;
+
+            if (st.expression) {
+                const liveRes = evaluateExpression(st.expression);
+                if (liveRes !== null) val = liveRes;
+            } else if (st.rows.length > 0) {
+                val = st.rows.reduce((sum, r) => sum + r.result, 0);
+            }
+
+            const str = formatNumber(val, isMoney) + (isMoney ? ' đ' : '');
+            openConfirmModal({
+                icon: '✨',
+                title: 'Sao chép kết quả?',
+                desc: 'Kết quả sẽ được lưu vào bộ nhớ tạm của bạn.',
+                preview: `${str}\n(${numberToVietnameseWords(val, isMoney)})`,
+                confirmText: 'Sao chép',
+                isDanger: false,
+                onConfirm: () => copyToClipboard(str, 'Đã sao chép: ' + str + ' ✨')
+            });
+        }
+
+        function openCopyAllConfirm() {
+            const st = getState();
+            const isMoney = currentMode === 'money';
+            if (st.rows.length === 0 && !st.expression) {
+                showToast('Chưa có dữ liệu để sao chép 🌸');
+                return;
+            }
+
+            const lines = [];
+            lines.push(isMoney ? '=== BẢNG TÍNH TIỀN (VNĐ) ===' : '=== BẢNG TÍNH ===');
+            let total = 0;
+            st.rows.forEach((r, idx) => {
+                total += r.result;
+                lines.push(`${idx + 1}. ${r.exprText} = ${formatNumber(r.result, isMoney)}${isMoney ? ' đ' : ''}`);
+            });
+
+            if (st.rows.length > 0) {
+                lines.push('-------------------------');
+                lines.push(`Tổng cộng: ${formatNumber(total, isMoney)}${isMoney ? ' đ' : ''}`);
+                lines.push(`Bằng chữ: ${numberToVietnameseWords(total, isMoney)}`);
+            }
+
+            const content = lines.join('\n');
+            openConfirmModal({
+                icon: '📝',
+                title: 'Sao chép tất cả?',
+                desc: 'Toàn bộ các hàng phép tính và tổng cộng sẽ được sao chép.',
+                preview: content,
+                confirmText: 'Sao chép hết',
+                isDanger: false,
+                onConfirm: () => copyToClipboard(content, 'Đã sao chép toàn bộ ✨')
+            });
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.remove('toast-active');
+            void toast.offsetWidth;
+            toast.classList.add('toast-active');
+
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('toast-active');
+                toast.style.opacity = '0';
+            }, 2000);
+        }
+
+        // ============================================================
+        // HỖ TRỢ BÀN PHÍM VẬT LÝ (CHẶN TOÀN BỘ CHỮ CÁI)
+        // ============================================================
+        window.addEventListener('keydown', function (e) {
+            if (e.ctrlKey || e.metaKey) return;
+
+            const key = e.key;
+            if (/^[0-9]$/.test(key)) {
+                e.preventDefault();
+                pressKey(key);
+            } else if (key === '+') {
+                e.preventDefault();
+                pressOperator('+');
+            } else if (key === '-') {
+                e.preventDefault();
+                pressOperator('−');
+            } else if (key === '*') {
+                e.preventDefault();
+                pressOperator('×');
+            } else if (key === '/') {
+                e.preventDefault();
+                pressOperator('÷');
+            } else if (key === '%') {
+                e.preventDefault();
+                pressKey('%');
+            } else if (key === ',' || key === '.') {
+                e.preventDefault();
+                pressComma();
+            } else if (key === '(' || key === ')') {
+                e.preventDefault();
+                pressKey(key);
+            } else if (key === 'Enter' || key === '=') {
+                e.preventDefault();
+                pressEqual();
+            } else if (key === 'Backspace') {
+                e.preventDefault();
+                pressBackspace();
+            } else if (key === 'Escape') {
+                e.preventDefault();
+                pressClear();
+            } else if (/^[a-zA-Z]$/.test(key)) {
+                e.preventDefault();
+            }
+        });
+
+        window.onload = function () {
+            renderDisplay();
+            renderHistory(false, false);
+        };
+    </script>
+</body>
+
+</html>
